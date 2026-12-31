@@ -16,19 +16,39 @@ def normalize(text):
 
 def parse_batch(text):
     """Tách chuỗi "AH000201, ah000202" thành list mã ĐÃ chuẩn hóa, giữ thứ tự và giữ cả mã lặp. Không có mã nào thì báo lỗi."""
-    raise NotImplementedError
+    # Kiểm tra toàn bộ lô trước khi cho phép thay đổi hệ thống.
+    codes = [normalize(part) for part in text.split(",") if part.strip()]
+    if not codes:
+        raise ValueError("Lô không có mã nào")
+    return codes
 
 
 def first_duplicate(codes):
     """Lần lặp ĐẦU TIÊN gặp khi duyệt codes từ trái sang: trả (vị trí lần đầu, vị trí lặp), vị trí tính từ 1; không lặp trả None. Duyệt một lượt."""
-    raise NotImplementedError
+    first_seen = {}
+    for position, code in enumerate(codes, start=1):
+        # Chỉ tra các vị trí đứng trước mã đang xét.
+        previous = first_seen.get(code)
+        if previous is not None:
+            return previous, position
+        first_seen[code] = position
+    return None
 
 
 def import_batch(stock, known, codes):
     """Nhập lô: mã chưa có (kể cả so với các mã đứng trước trong cùng lô) được thêm vào cuối stock và vào tập known; trả (số mã đã thêm, list mã bị bỏ theo thứ tự gặp)."""
-    raise NotImplementedError
+    initial_size = len(stock)
+    skipped = []
+    for code in codes:
+        if code in known:
+            skipped.append(code)
+        else:
+            stock.append(code)
+            # Ghi ngay để nhận ra mã lặp ở phần sau của cùng lô.
+            known.add(code)
+    return len(stock) - initial_size, skipped
 
 
 def position_of(positions, text):
     """positions là từ điển mã -> số thứ tự trong hệ thống (từ 1). Trả số thứ tự của mã (đã chuẩn hóa) hoặc None. Không duyệt list."""
-    raise NotImplementedError
+    return positions.get(normalize(text))
